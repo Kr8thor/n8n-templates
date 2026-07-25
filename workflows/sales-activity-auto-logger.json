@@ -1,0 +1,97 @@
+{
+  "name": "Sales Activity Auto-Logger",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        }
+      },
+      "id": "ed9e0400-48dc-4907-99bb-5e1feb905f8d",
+      "name": "New Email (Gmail)",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        300
+      ],
+      "notes": "Assign Gmail credentials."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8860a59a-0495-489a-bdf0-6e7b7930ee2f",
+              "name": "email",
+              "value": "={{ $json.from.value[0].address }}",
+              "type": "string"
+            },
+            {
+              "id": "312a5205-ad49-48fb-98ea-08cfb78e8bd9",
+              "name": "subject",
+              "value": "={{ $json.subject }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "8a86e8fd-9e54-4d32-a385-ee3b3a017dee",
+      "name": "Extract Contact",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "task",
+        "operation": "create"
+      },
+      "id": "dfff39d5-ec6a-4b0d-a4cb-b4218aa59bc1",
+      "name": "Log Activity",
+      "type": "n8n-nodes-base.salesforce",
+      "typeVersion": 2,
+      "position": [
+        860,
+        300
+      ],
+      "notes": "Assign Salesforce credentials."
+    }
+  ],
+  "connections": {
+    "New Email (Gmail)": {
+      "main": [
+        [
+          {
+            "node": "Extract Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Contact": {
+      "main": [
+        [
+          {
+            "node": "Log Activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
